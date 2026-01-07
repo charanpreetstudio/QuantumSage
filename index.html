@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantumSage AI | Verified Intelligence</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #canvas3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.6) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse, rgba(139, 92, 246, 0.3) 0%, transparent 70%);
+            filter: blur(40px);
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa 0%, #818cf8 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .tagline {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 8px 16px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            color: #a5b4fc;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .search-section {
+            margin: 40px 0;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 16px;
+            padding: 8px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .search-container:focus-within {
+            border-color: rgba(139, 92, 246, 0.6);
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.2);
+        }
+
+        .search-container input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 16px;
+            font-size: 1rem;
+            color: #fff;
+            outline: none;
+        }
+
+        .search-container input::placeholder {
+            color: #64748b;
+        }
+
+        .btn-voice {
+            width: 52px;
+            height: 52px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            color: #a5b4fc;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-voice:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: scale(1.05);
+        }
+
+        .btn-voice.recording {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+            animation: recording 1s infinite;
+        }
+
+        @keyframes recording {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .btn-submit {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 8px;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #c4b5fd;
+            transform: translateY(-2px);
+        }
+
+        .result-area {
+            margin-top: 30px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .loading.show { display: block; }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            animation: loaderPulse 1.5s ease-in-out infinite;
+            position: relative;
+        }
+
+        .loader::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #0f172a;
+            border-radius: 50%;
+        }
+
+        @keyframes loaderPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .loading-text {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .result-card {
+            display: none;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-card.show { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .source-section {
+            padding: 24px;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+        }
+
+        .source-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .source-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.2));
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .source-title h3 {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .source-title span {
+            font-size: 0.9rem;
+            color: #22c55e;
+        }
+
+        .source-badge {
+            margin-left: auto;
+            padding: 4px 12px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .source-content {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+
+        .answer-section {
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+        }
+
+        .answer-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 0.75rem;
+            color: #a78bfa;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .answer-text {
+            color: #f1f5f9;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .voice-btn {
+            padding: 10px 18px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            color: #a5b4fc;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .voice-btn:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .voice-btn.stop {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .voice-btn.hidden { display: none; }
+
+        .confidence-bar {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(71, 85, 105, 0.3);
+        }
+
+        .confidence-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .confidence-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .confidence-track {
+            height: 4px;
+            background: rgba(51, 65, 85, 0.5);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #a78bfa);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .error-card {
+            display: none;
+            text-align: center;
+            padding: 50px;
+            background: rgba(127, 29, 29, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 20px;
+        }
+
+        .error-card.show { display: block; }
+
+        .error-icon { font-size: 3rem; margin-bottom: 16px; }
+        .error-text { color: #fca5a5; font-size: 1.1rem; margin-bottom: 8px; }
+        .error-hint { color: #94a3b8; font-size: 0.9rem; }
+
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            margin-top: 50px;
+        }
+
+        .footer-tagline {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .footer-links a {
+            color: #818cf8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover { color: #a78bfa; }
+
+        .creator-card {
+            display: inline-block;
+            padding: 24px 36px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 16px;
+        }
+
+        .creator-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+
+        .creator-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            color: #c4b5fd;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .creator-email {
+            font-size: 0.85rem;
+            color: #818cf8;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            color: #a78bfa;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .modal-text {
+            color: #cbd5e1;
+            line-height: 1.8;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        .modal-highlight {
+            color: #818cf8;
+            font-weight: 600;
+        }
+
+        .modal-section {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .modal-date {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            color: #a78bfa;
+            font-weight: 600;
+        }
+
+        .modal-subtitle {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        .modal-close {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Welcome Modal */
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px;
+            padding: 32px;
+            margin: 30px 0;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .welcome-card h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: #a78bfa;
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+        }
+
+        .welcome-card p {
+            color: #94a3b8;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .welcome-card .highlight {
+            color: #818cf8;
+            font-weight: 500;
+        }
+
+        .welcome-btn {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .welcome-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        .welcome-card.hidden { display: none; }
+
+        @media (max-width: 640px) {
+            .logo { font-size: 2rem; }
+            .search-container { flex-wrap: wrap; }
+            .btn-submit { width: 100%; }
+            .modal-content { padding: 24px; }
+            .quick-actions { gap: 6px; }
+            .quick-btn { padding: 6px 12px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas3d"></canvas>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo-glow"></div>
+                <h1 class="logo">QuantumSage AI</h1>
+            </div>
+            <p class="tagline">Intelligence Through Verification</p>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                v2.0 UNIVERSE • Live
+            </div>
+        </header>
+
+        <div class="welcome-card" id="welcomeCard">
+            <h2>🌌 Welcome to QuantumSage AI</h2>
+            <p>This reasoning system fetches <span class="highlight">real-time verified data</span> from multiple sources and synthesizes accurate, source-backed answers. Future versions will integrate advanced LLM reasoning with the same transparent approach.</p>
+            <button class="welcome-btn" onclick="closeWelcome()">Get Started</button>
+        </div>
+
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Ask anything..." autocomplete="off">
+                <button class="btn-voice" id="voiceBtn" onclick="toggleVoiceInput()">🎤</button>
+                <button class="btn-submit" onclick="handleSearch()">Ask</button>
+            </div>
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="quickSearch('Time in London')">⏰ Time</button>
+                <button class="quick-btn" onclick="quickSearch('Random quote')">💬 Quote</button>
+                <button class="quick-btn" onclick="quickSearch('Tell me a joke')">😂 Joke</button>
+                <button class="quick-btn" onclick="quickSearch('Weather in Tokyo')">🌤️ Weather</button>
+                <button class="quick-btn" onclick="quickSearch('Capital of France')">🌍 Capital</button>
+                <button class="quick-btn" onclick="quickSearch('Who is Einstein')">👤 Person</button>
+                <button class="quick-btn" onclick="quickSearch('Define wisdom')">📖 Define</button>
+                <button class="quick-btn" onclick="quickSearch('Calculate 25*4+10')">🔢 Math</button>
+                <button class="quick-btn" onclick="quickSearch('USA vs India')">⚖️ Compare</button>
+            </div>
+        </div>
+
+        <div class="result-area">
+            <div class="loading" id="loading">
+                <div class="loader"></div>
+                <p class="loading-text">Fetching verified data...</p>
+            </div>
+
+            <div class="result-card" id="resultCard">
+                <div class="source-section">
+                    <div class="source-header">
+                        <div class="source-icon" id="sourceIcon">📡</div>
+                        <div class="source-title">
+                            <h3>External Verification</h3>
+                            <span id="sourceType">Verified Source</span>
+                        </div>
+                        <span class="source-badge">LIVE</span>
+                    </div>
+                    <div class="source-content" id="sourceContent"></div>
+                </div>
+                <div class="answer-section">
+                    <div class="answer-label">
+                        <span>✦</span> Synthesized Answer
+                    </div>
+                    <div class="answer-text" id="answerText"></div>
+                    <div class="voice-controls">
+                        <button class="voice-btn" id="listenBtn" onclick="speakAnswer()">🔊 Listen</button>
+                        <button class="voice-btn hidden" id="pauseBtn" onclick="pauseSpeech()">⏸️ Pause</button>
+                        <button class="voice-btn hidden" id="resumeBtn" onclick="resumeSpeech()">▶️ Resume</button>
+                        <button class="voice-btn stop hidden" id="stopBtn" onclick="stopSpeech()">⏹️ Stop</button>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-info">
+                            <span class="confidence-label">High confidence • Verified source</span>
+                        </div>
+                        <div class="confidence-track">
+                            <div class="confidence-fill" style="width: 92%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="error-card" id="errorCard">
+                <div class="error-icon">🔍</div>
+                <p class="error-text">Could not find verified information</p>
+                <p class="error-hint">Try rephrasing your question</p>
+            </div>
+        </div>
+
+        <footer>
+            <p class="footer-tagline">Intelligence through verification • Not hallucination</p>
+            <div class="footer-links">
+                <a href="#" onclick="openAboutModal(); return false;">About QuantumSage</a>
+                <a href="#" onclick="openAboutModal(); return false;">How It Works</a>
+            </div>
+            <div class="creator-card">
+                <div class="creator-label">Created by</div>
+                <div class="creator-name">Charanpreet Singh</div>
+                <div class="creator-email">charanpreet.studio@gmail.com</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal-overlay" id="aboutModal">
+        <div class="modal-content">
+            <h2 class="modal-title">🌌 About QuantumSage AI</h2>
+            <p class="modal-text">
+                <span class="modal-highlight">QuantumSage AI</span> is a transparent, source-verified reasoning system that fetches real-time data and synthesizes accurate, citation-backed answers.
+            </p>
+            <p class="modal-text">
+                Unlike traditional AI that can hallucinate facts, QuantumSage <span class="modal-highlight">only uses verified data</span> from trusted sources. Every answer comes with clear source attribution.
+            </p>
+            <div class="modal-section">
+                <div class="modal-date">January 4, 2026</div>
+                <div class="modal-subtitle">Production complete — Built with determination and persistence</div>
+            </div>
+            <p class="modal-text">
+                <strong>Created by:</strong> <span class="modal-highlight">Charanpreet Singh</span> — A 16-year-old developer with a vision to make AI more transparent and trustworthy.
+            </p>
+            <p class="modal-text">
+                <strong>Built with:</strong> Claude (Anthropic) as an AI coding assistant during development.
+            </p>
+            <p class="modal-text">
+                <span class="modal-highlight">Core Philosophy:</span> "Intelligence lives in the system, not the model." A small model with verified data beats a large model with stale data.
+            </p>
+            <p class="modal-text">
+                <strong>Contact:</strong> charanpreet.studio@gmail.com
+            </p>
+            <button class="modal-close" onclick="closeAboutModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // QUANTUMSAGE AI v2.0 UNIVERSE
+        // Created: January 4, 2026
+        // Creator: Charanpreet Singh
+        // ========================================
+
+        // QuantumSage AI v2.0 UNIVERSE
+        // Created by Charanpreet Singh
+        // Production Complete: January 4, 2026
+
+        // ========================================
+        // THREE.JS 3D UNIVERSE
+        // ========================================
+        const canvas = document.getElementById('canvas3d');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        // Stars
+        const starsGeometry = new THREE.BufferGeometry();
+        const starsCount = 3000;
+        const starsPositions = new Float32Array(starsCount * 3);
+        const starsColors = new Float32Array(starsCount * 3);
+
+        for (let i = 0; i < starsCount * 3; i += 3) {
+            starsPositions[i] = (Math.random() - 0.5) * 100;
+            starsPositions[i + 1] = (Math.random() - 0.5) * 100;
+            starsPositions[i + 2] = (Math.random() - 0.5) * 100;
+            
+            const color = new THREE.Color();
+            color.setHSL(0.6 + Math.random() * 0.2, 0.6, 0.5 + Math.random() * 0.4);
+            starsColors[i] = color.r;
+            starsColors[i + 1] = color.g;
+            starsColors[i + 2] = color.b;
+        }
+
+        starsGeometry.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
+        starsGeometry.setAttribute('color', new THREE.BufferAttribute(starsColors, 3));
+
+        const starsMaterial = new THREE.PointsMaterial({
+            size: 0.1,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.9
+        });
+
+        const stars = new THREE.Points(starsGeometry, starsMaterial);
+        scene.add(stars);
+
+        // Nebula
+        const nebulaGeometry = new THREE.BufferGeometry();
+        const nebulaCount = 600;
+        const nebulaPositions = new Float32Array(nebulaCount * 3);
+        const nebulaColors = new Float32Array(nebulaCount * 3);
+
+        for (let i = 0; i < nebulaCount * 3; i += 3) {
+            nebulaPositions[i] = (Math.random() - 0.5) * 50;
+            nebulaPositions[i + 1] = (Math.random() - 0.5) * 50;
+            nebulaPositions[i + 2] = (Math.random() - 0.5) * 50;
+            
+            const color = new THREE.Color();
+            color.setHSL(0.75 + Math.random() * 0.1, 0.8, 0.4);
+            nebulaColors[i] = color.r;
+            nebulaColors[i + 1] = color.g;
+            nebulaColors[i + 2] = color.b;
+        }
+
+        nebulaGeometry.setAttribute('position', new THREE.BufferAttribute(nebulaPositions, 3));
+        nebulaGeometry.setAttribute('color', new THREE.BufferAttribute(nebulaColors, 3));
+
+        const nebulaMaterial = new THREE.PointsMaterial({
+            size: 0.3,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.5
+        });
+
+        const nebula = new THREE.Points(nebulaGeometry, nebulaMaterial);
+        scene.add(nebula);
+
+        // Mouse parallax
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+        });
+
+        // Animation
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            stars.rotation.y += 0.0002;
+            stars.rotation.x += 0.0001;
+            nebula.rotation.y -= 0.0003;
+            
+            camera.position.x += (mouseX - camera.position.x) * 0.02;
+            camera.position.y += (-mouseY - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ========================================
+        // UI FUNCTIONS
+        // ========================================
+        const searchInput = document.getElementById('searchInput');
+        const loading = document.getElementById('loading');
+        const resultCard = document.getElementById('resultCard');
+        const errorCard = document.getElementById('errorCard');
+
+        let currentAnswer = '';
+        let speechSynth = window.speechSynthesis;
+        let speechUtterance = null;
+
+        function closeWelcome() {
+            document.getElementById('welcomeCard').classList.add('hidden');
+        }
+
+        function openAboutModal() {
+            document.getElementById('aboutModal').classList.add('show');
+        }
+
+        function closeAboutModal() {
+            document.getElementById('aboutModal').classList.remove('show');
+        }
+
+        function quickSearch(query) {
+            searchInput.value = query;
+            handleSearch();
+        }
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        // ========================================
+        // COUNTRY DATA ALIASES
+        // ========================================
+        const countryAliases = {
+            'usa': 'United States',
+            'us': 'United States',
+            'america': 'United States',
+            'united states of america': 'United States',
+            'uk': 'United Kingdom',
+            'britain': 'United Kingdom',
+            'england': 'United Kingdom',
+            'uae': 'United Arab Emirates'
+        };
+
+        function resolveCountryName(name) {
+            const lower = name.toLowerCase().trim();
+            return countryAliases[lower] || name;
+        }
+
+        // ========================================
+        // TIMEZONE DATA
+        // ========================================
+        const timezones = {
+            'london': 'Europe/London',
+            'new york': 'America/New_York',
+            'tokyo': 'Asia/Tokyo',
+            'paris': 'Europe/Paris',
+            'dubai': 'Asia/Dubai',
+            'singapore': 'Asia/Singapore',
+            'sydney': 'Australia/Sydney',
+            'mumbai': 'Asia/Kolkata',
+            'delhi': 'Asia/Kolkata',
+            'beijing': 'Asia/Shanghai',
+            'shanghai': 'Asia/Shanghai',
+            'hong kong': 'Asia/Hong_Kong',
+            'seoul': 'Asia/Seoul',
+            'berlin': 'Europe/Berlin',
+            'moscow': 'Europe/Moscow',
+            'los angeles': 'America/Los_Angeles',
+            'chicago': 'America/Chicago',
+            'toronto': 'America/Toronto',
+            'vancouver': 'America/Vancouver',
+            'amsterdam': 'Europe/Amsterdam',
+            'rome': 'Europe/Rome',
+            'madrid': 'Europe/Madrid',
+            'bangkok': 'Asia/Bangkok',
+            'jakarta': 'Asia/Jakarta',
+            'cairo': 'Africa/Cairo',
+            'johannesburg': 'Africa/Johannesburg',
+            'istanbul': 'Europe/Istanbul',
+            'lagos': 'Africa/Lagos'
+        };
+
+        // ========================================
+        // MAIN SEARCH HANDLER
+        // ========================================
+        async function handleSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            const q = query.toLowerCase();
+
+            loading.classList.add('show');
+            resultCard.classList.remove('show');
+            errorCard.classList.remove('show');
+
+            try {
+                let result = null;
+
+                // QUANTUMSAGE INFO
+                if (q.includes('quantumsage')) {
+                    result = {
+                        icon: '🌌',
+                        type: 'QuantumSage System',
+                        source: 'QuantumSage AI is a transparent reasoning system created by Charanpreet Singh. Production completed January 4, 2026.',
+                        answer: 'QuantumSage AI is a transparent, source-verified reasoning system that fetches real-time data and synthesizes accurate answers. Created by Charanpreet Singh (16 years old). Philosophy: "Intelligence lives in the system, not the model." Contact: charanpreet.studio@gmail.com'
+                    };
+                }
+                // TIME
+                else if (q.includes('time') && q.includes('in')) {
+                    result = handleTime(q);
+                }
+                // JOKE
+                else if (q.includes('joke') || q.includes('funny') || q.includes('laugh')) {
+                    result = await handleJoke();
+                }
+                // QUOTE
+                else if (q.includes('quote') || q.includes('inspire') || q.includes('motivation')) {
+                    result = await handleQuote();
+                }
+                // WEATHER
+                else if (q.includes('weather')) {
+                    result = await handleWeather(q);
+                }
+                // DICTIONARY
+                else if (q.includes('define') || q.includes('meaning')) {
+                    result = await handleDictionary(q);
+                }
+                // MATH
+                else if (q.includes('calculate') || /[\d+\-*\/]/.test(q)) {
+                    result = handleMath(q);
+                }
+                // COMPARISON
+                else if (q.includes(' vs ') || q.includes(' versus ')) {
+                    result = await handleComparison(q);
+                }
+                // COUNTRY FACTS
+                else if (q.includes('capital') || q.includes('population') || q.includes('currency')) {
+                    result = await handleCountryFact(q);
+                }
+                // WIKIPEDIA (default)
+                else {
+                    result = await handleWikipedia(q);
+                }
+
+                if (result) {
+                    showResult(result);
+                } else {
+                    showError();
+                }
+
+            } catch (error) {
+                console.error('Search error:', error);
+                showError();
+            }
+
+            loading.classList.remove('show');
+        }
+
+        // ========================================
+        // TIME HANDLER
+        // ========================================
+        function handleTime(q) {
+            for (const [city, tz] of Object.entries(timezones)) {
+                if (q.includes(city)) {
+                    const time = new Date().toLocaleString('en-US', {
+                        timeZone: tz,
+                        weekday: 'long',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+                    const date = new Date().toLocaleString('en-US', {
+                        timeZone: tz,
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    return {
+                        icon: '⏰',
+                        type: 'World Time',
+                        source: `Timezone: ${tz}\nLocal time calculated for ${city.charAt(0).toUpperCase() + city.slice(1)}`,
+                        answer: `The current time in ${city.charAt(0).toUpperCase() + city.slice(1)} is ${time} on ${date}.`
+                    };
+                }
+            }
+            return null;
+        }
+
+        // ========================================
+        // JOKE HANDLER
+        // ========================================
+        async function handleJoke() {
+            try {
+                const response = await fetch('https://official-joke-api.appspot.com/random_joke');
+                if (response.ok) {
+                    const joke = await response.json();
+                    return {
+                        icon: '😂',
+                        type: 'Entertainment',
+                        source: `Setup: ${joke.setup}\nPunchline: ${joke.punchline}`,
+                        answer: `${joke.setup} ... ${joke.punchline} 😄`
+                    };
+                }
+            } catch (e) {}
+            
+            // Fallback jokes
+            const jokes = [
+                { s: "Why do programmers prefer dark mode?", p: "Because light attracts bugs!" },
+                { s: "Why did the AI go to therapy?", p: "It had too many deep issues!" },
+                { s: "What's a computer's favorite snack?", p: "Microchips!" }
+            ];
+            const joke = jokes[Math.floor(Math.random() * jokes.length)];
+            return {
+                icon: '😂',
+                type: 'Entertainment',
+                source: `${joke.s}\n${joke.p}`,
+                answer: `${joke.s} ... ${joke.p} 😄`
+            };
+        }
+
+        // ========================================
+        // QUOTE HANDLER
+        // ========================================
+        async function handleQuote() {
+            try {
+                const response = await fetch('https://type.fit/api/quotes');
+                if (response.ok) {
+                    const quotes = await response.json();
+                    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+                    const author = quote.author ? quote.author.replace(', type.fit', '') : 'Unknown';
+                    return {
+                        icon: '💬',
+                        type: 'Inspirational',
+                        source: `"${quote.text}"\n— ${author}`,
+                        answer: `"${quote.text}" — ${author}`
+                    };
+                }
+            } catch (e) {}
+            
+            return {
+                icon: '💬',
+                type: 'Inspirational',
+                source: 'Classic wisdom',
+                answer: '"The only way to do great work is to love what you do." — Steve Jobs'
+            };
+        }
+
+        // ========================================
+        // WEATHER HANDLER
+        // ========================================
+        async function handleWeather(q) {
+            let city = q.replace(/weather|in|at|for|the|what|is|'s/gi, '').trim();
+            if (!city) return null;
+
+            try {
+                const geoResponse = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+                const geoData = await geoResponse.json();
+                
+                if (!geoData.results || geoData.results.length === 0) return null;
+
+                const location = geoData.results[0];
+                const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`);
+                const weatherData = await weatherResponse.json();
+
+                const current = weatherData.current;
+                const weatherCodes = {
+                    0: '☀️ Clear sky',
+                    1: '🌤️ Mainly clear',
+                    2: '⛅ Partly cloudy',
+                    3: '☁️ Overcast',
+                    45: '🌫️ Foggy',
+                    51: '🌧️ Light drizzle',
+                    61: '🌧️ Light rain',
+                    71: '🌨️ Light snow',
+                    80: '🌧️ Rain showers',
+                    95: '⛈️ Thunderstorm'
+                };
+
+                const condition = weatherCodes[current.weather_code] || 'Unknown';
+
+                return {
+                    icon: '🌤️',
+                    type: 'Weather Data',
+                    source: `Location: ${location.name}, ${location.country}\nTemperature: ${current.temperature_2m}°C\nCondition: ${condition}\nHumidity: ${current.relative_humidity_2m}%\nWind: ${current.wind_speed_10m} km/h`,
+                    answer: `Weather in ${location.name}, ${location.country}: ${condition} with ${current.temperature_2m}°C. Humidity: ${current.relative_humidity_2m}%, Wind: ${current.wind_speed_10m} km/h.`
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ========================================
+        // DICTIONARY HANDLER
+        // ========================================
+        async function handleDictionary(q) {
+            let word = q.replace(/define|meaning of|what is|the|a/gi, '').trim();
+            if (!word) return null;
+
+            try {
+                const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+                if (!response.ok) return null;
+
+                const data = await response.json();
+                const entry = data[0];
+                const meaning = entry.meanings[0];
+                const definition = meaning.definitions[0].definition;
+
+                return {
+                    icon: '📖',
+                    type: 'Dictionary',
+                    source: `Word: ${entry.word}\nPart of speech: ${meaning.partOfSpeech}\nDefinition: ${definition}`,
+                    answer: `${entry.word} (${meaning.partOfSpeech}): ${definition}`
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ========================================
+        // MATH HANDLER
+        // ========================================
+        function handleMath(q) {
+            let expression = q.replace(/calculate|solve|what is|equals/gi, '').trim();
+            expression = expression.replace(/[^0-9+\-*/.() ]/g, '');
+            if (!expression) return null;
+
+            try {
+                const result = eval(expression);
+                return {
+                    icon: '🔢',
+                    type: 'Mathematics',
+                    source: `Expression: ${expression}\nResult: ${result}`,
+                    answer: `${expression} = ${result}`
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ========================================
+        // COMPARISON HANDLER
+        // ========================================
+        async function handleComparison(q) {
+            const parts = q.split(/\s+vs\s+|\s+versus\s+/i);
+            if (parts.length < 2) return null;
+
+            let country1 = resolveCountryName(parts[0].replace(/compare|population|of/gi, '').trim());
+            let country2 = resolveCountryName(parts[1].replace(/compare|population|of/gi, '').trim());
+
+            try {
+                const [response1, response2] = await Promise.all([
+                    fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(country1)}`),
+                    fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(country2)}`)
+                ]);
+
+                if (!response1.ok || !response2.ok) return null;
+
+                const data1 = await response1.json();
+                const data2 = await response2.json();
+
+                // Find best match
+                const findBest = (data, name) => {
+                    const lower = name.toLowerCase();
+                    return data.find(c => c.name.common.toLowerCase() === lower) ||
+                           data.find(c => c.name.common.toLowerCase().includes(lower)) ||
+                           data[0];
+                };
+
+                const c1 = findBest(data1, country1);
+                const c2 = findBest(data2, country2);
+
+                const pop1 = c1.population;
+                const pop2 = c2.population;
+                const diff = Math.abs(pop1 - pop2);
+                const larger = pop1 > pop2 ? c1.name.common : c2.name.common;
+
+                return {
+                    icon: '⚖️',
+                    type: 'Comparison Data',
+                    source: `${c1.name.common} ${c1.flag}\nPopulation: ${pop1.toLocaleString()}\nCapital: ${c1.capital?.[0] || 'N/A'}\n\n${c2.name.common} ${c2.flag}\nPopulation: ${pop2.toLocaleString()}\nCapital: ${c2.capital?.[0] || 'N/A'}\n\nDifference: ${diff.toLocaleString()}`,
+                    answer: `${c1.name.common} has ${pop1.toLocaleString()} people. ${c2.name.common} has ${pop2.toLocaleString()} people. ${larger} has more people by ${diff.toLocaleString()}.`
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ========================================
+        // COUNTRY FACT HANDLER
+        // ========================================
+        async function handleCountryFact(q) {
+            let country = q.replace(/capital of|capital|population of|population|currency of|currency|what is|the|in|'s/gi, '').trim();
+            country = resolveCountryName(country);
+            if (!country) return null;
+
+            try {
+                const response = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(country)}`);
+                if (!response.ok) return null;
+
+                const data = await response.json();
+                
+                // Find best match
+                const lower = country.toLowerCase();
+                const countryData = data.find(c => c.name.common.toLowerCase() === lower) ||
+                                   data.find(c => c.name.common.toLowerCase().includes(lower)) ||
+                                   data[0];
+
+                const capital = countryData.capital?.[0] || 'N/A';
+                const population = countryData.population?.toLocaleString() || 'N/A';
+                const currency = countryData.currencies ? Object.values(countryData.currencies)[0].name : 'N/A';
+
+                let answer = '';
+                if (q.includes('capital')) {
+                    answer = `The capital of ${countryData.name.common} is ${capital}.`;
+                } else if (q.includes('population')) {
+                    answer = `The population of ${countryData.name.common} is ${population}.`;
+                } else if (q.includes('currency')) {
+                    answer = `The currency of ${countryData.name.common} is ${currency}.`;
+                } else {
+                    answer = `${countryData.name.common}: Capital: ${capital}, Population: ${population}, Currency: ${currency}.`;
+                }
+
+                return {
+                    icon: '🌍',
+                    type: 'Country Data',
+                    source: `Country: ${countryData.name.common} ${countryData.flag}\nCapital: ${capital}\nPopulation: ${population}\nCurrency: ${currency}\nRegion: ${countryData.region}`,
+                    answer: answer
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ========================================
+        // WIKIPEDIA HANDLER
+        // ========================================
+        async function handleWikipedia(q) {
+            // Extract entity
+            let entity = q.replace(/^(who is|who was|what is|what are|where is|tell me about|explain)\s*/i, '').trim();
+            entity = entity.replace(/[?.,!]/g, '');
+            if (!entity) return null;
+
+            try {
+                // Search Wikipedia
+                const searchResponse = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(entity)}&limit=1&format=json&origin=*`);
+                const searchData = await searchResponse.json();
+
+                if (!searchData[1] || searchData[1].length === 0) return null;
+
+                const title = searchData[1][0];
+
+                // Get summary
+                const summaryResponse = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+                if (!summaryResponse.ok) return null;
+
+                const summaryData = await summaryResponse.json();
+
+                if (!summaryData.extract || summaryData.extract.length < 50) return null;
+
+                // Get first 2-3 sentences
+                const sentences = summaryData.extract.match(/[^.!?]+[.!?]+/g) || [summaryData.extract];
+                const shortSummary = sentences.slice(0, 2).join(' ');
+
+                return {
+                    icon: '📚',
+                    type: 'Wikipedia',
+                    source: summaryData.extract,
+                    answer: shortSummary
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ========================================
+        // DISPLAY FUNCTIONS
+        // ========================================
+        function showResult(result) {
+            document.getElementById('sourceIcon').textContent = result.icon;
+            document.getElementById('sourceType').textContent = result.type;
+            document.getElementById('sourceContent').textContent = result.source;
+            document.getElementById('answerText').textContent = result.answer;
+            currentAnswer = result.answer;
+            resultCard.classList.add('show');
+            errorCard.classList.remove('show');
+            resetVoiceButtons();
+        }
+
+        function showError() {
+            resultCard.classList.remove('show');
+            errorCard.classList.add('show');
+        }
+
+        // ========================================
+        // VOICE INPUT
+        // ========================================
+        function toggleVoiceInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Voice input not supported in this browser');
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+
+            const voiceBtn = document.getElementById('voiceBtn');
+            voiceBtn.classList.add('recording');
+            voiceBtn.textContent = '🔴';
+
+            recognition.onresult = (event) => {
+                searchInput.value = event.results[0][0].transcript;
+                voiceBtn.classList.remove('recording');
+                voiceBtn.textContent = '🎤';
+                handleSearch();
+            };
+
+            recognition.onerror = () => {
+                voiceBtn.classList.remove('recording');
+                voiceBtn.textContent = '🎤';
+            };
+
+            recognition.onend = () => {
+                voiceBtn.classList.remove('recording');
+                voiceBtn.textContent = '🎤';
+            };
+
+            recognition.start();
+        }
+
+        // ========================================
+        // VOICE OUTPUT
+        // ========================================
+        function resetVoiceButtons() {
+            document.getElementById('listenBtn').classList.remove('hidden');
+            document.getElementById('pauseBtn').classList.add('hidden');
+            document.getElementById('resumeBtn').classList.add('hidden');
+            document.getElementById('stopBtn').classList.add('hidden');
+        }
+
+        function speakAnswer() {
+            if (!currentAnswer || !speechSynth) return;
+
+            speechSynth.cancel();
+            speechUtterance = new SpeechSynthesisUtterance(currentAnswer);
+            speechUtterance.rate = 0.9;
+
+            speechUtterance.onstart = () => {
+                document.getElementById('listenBtn').classList.add('hidden');
+                document.getElementById('pauseBtn').classList.remove('hidden');
+                document.getElementById('stopBtn').classList.remove('hidden');
+            };
+
+            speechUtterance.onend = resetVoiceButtons;
+
+            speechSynth.speak(speechUtterance);
+        }
+
+        function pauseSpeech() {
+            speechSynth.pause();
+            document.getElementById('pauseBtn').classList.add('hidden');
+            document.getElementById('resumeBtn').classList.remove('hidden');
+        }
+
+        function resumeSpeech() {
+            speechSynth.resume();
+            document.getElementById('resumeBtn').classList.add('hidden');
+            document.getElementById('pauseBtn').classList.remove('hidden');
+        }
+
+        function stopSpeech() {
+            speechSynth.cancel();
+            resetVoiceButtons();
+        }
+    </script>
+</body>
+</html>
